@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Go Net - Community News</title>
+  <style>
+    body { font-family: Arial; background:#0f0f0f; color:white; margin:0; }
+    header { padding:15px; background:#111; color:#00ffcc; text-align:center; }
+
+    .container { width:90%; margin:auto; }
+
+    input, textarea {
+      width:100%;
+      margin:10px 0;
+      padding:10px;
+      border:none;
+      border-radius:5px;
+    }
+
+    button {
+      padding:10px 20px;
+      background:#00ffcc;
+      border:none;
+      cursor:pointer;
+      font-weight:bold;
+    }
+
+    .post {
+      background:#1c1c1c;
+      padding:15px;
+      margin-top:10px;
+      border-radius:10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>Go Net - Community Feed</h2>
+</header>
+
+<div class="container">
+
+  <h3>Create Post</h3>
+
+  <input id="title" placeholder="Post title">
+  <textarea id="content" placeholder="Write your post..."></textarea>
+
+  <button onclick="addPost()">Post</button>
+
+  <h3>Live Posts</h3>
+  <div id="posts"></div>
+
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+
+<script>
+  // 🔥 Replace with your Firebase config
+  const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  function addPost(){
+    let title = document.getElementById("title").value;
+    let content = document.getElementById("content").value;
+
+    db.collection("posts").add({
+      title: title,
+      content: content,
+      time: Date.now()
+    });
+
+    alert("Posted!");
+  }
+
+  db.collection("posts").orderBy("time","desc")
+    .onSnapshot(snapshot=>{
+      let postsDiv = document.getElementById("posts");
+      postsDiv.innerHTML = "";
+
+      snapshot.forEach(doc=>{
+        let post = doc.data();
+        postsDiv.innerHTML += `
+          <div class="post">
+            <h4>${post.title}</h4>
+            <p>${post.content}</p>
+          </div>
+        `;
+      });
+    });
+</script>
+
+</body>
+</html>
